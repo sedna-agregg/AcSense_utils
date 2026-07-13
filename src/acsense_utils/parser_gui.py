@@ -464,12 +464,14 @@ class Parser_GUI_Tk(tk.Tk):
     @staticmethod
     def save_csv_callback(parsed, output_dir, pbar_position=None):
         if parsed != {} and output_dir != "":
+            os.makedirs(output_dir, exist_ok=True)
             for fn, parser_set in parsed.items():
                 for p in parser_set:
+                    fn_stem = fn.replace(".dat", "").replace(" ", "_")
                     fn1 = os.path.join(
                         output_dir,
-                        fn.replace(".dat", "") + "_" + p["parser"].get_name() + ".csv",
-                    ).replace(" ", "_")
+                        fn_stem + "_" + p["parser"].get_name() + ".csv",
+                    )
 
                     if fn.startswith("AC") and p["parser"].get_name() in [
                         # "INTADC",

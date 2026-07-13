@@ -9,6 +9,12 @@ from tqdm.auto import tqdm  # type: ignore
 logger = logging.getLogger(__name__)
 
 
+def _ensure_parent_dir(path):
+    parent = os.path.dirname(path)
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+
+
 class SPI_ADC_Data:
     def __init__(self):
         self.timestamps = []
@@ -84,13 +90,11 @@ class SPI_ADC_Data:
 
         if export:
             if not self.outfile:
+                input_stem = os.path.basename(input_filename).replace(".dat", "")
                 self.outfile = os.path.join(
                     output_dir,
-                    os.path.basename(input_filename).replace(".dat", "")
-                    + "_"
-                    + self.get_name()
-                    + ".csv",
-                ).replace(" ", "_")
+                    input_stem.replace(" ", "_") + "_" + self.get_name() + ".csv",
+                )
 
             if not self.wrote_first:
                 # logger.info(f"Writing metadata for {self.outfile}")
@@ -126,6 +130,7 @@ class SPI_ADC_Data:
         return dic
 
     def write_csv(self, outfile, progress=True, pbar_position=None):
+        _ensure_parent_dir(outfile)
         data_len = len(self.data)
         if data_len > 0:
             mult = 1.0e8 * (1.0 / self.sample_rate) if self.sample_rate else 1
@@ -188,6 +193,7 @@ class SPI_ADC_Data:
             indent=4,
             sort_keys=True,
         )
+        _ensure_parent_dir(self.outfile)
         with open(self.outfile.replace(".csv", "_meta.txt"), "w") as fn2:
             fn2.write(ac_meta)
             fn2.write("\n")
@@ -270,13 +276,11 @@ class Internal_ADC_Data:
 
         if export:
             if not self.outfile:
+                input_stem = os.path.basename(input_filename).replace(".dat", "")
                 self.outfile = os.path.join(
                     output_dir,
-                    os.path.basename(input_filename).replace(".dat", "")
-                    + "_"
-                    + self.get_name()
-                    + ".csv",
-                ).replace(" ", "_")
+                    input_stem.replace(" ", "_") + "_" + self.get_name() + ".csv",
+                )
 
             if not self.wrote_first:
                 # logger.info(f"Writing metadata for {self.outfile}")
@@ -315,6 +319,7 @@ class Internal_ADC_Data:
         return dic
 
     def write_csv(self, outfile, progress=True, pbar_position=None):
+        _ensure_parent_dir(outfile)
         data_len = len(self.data)
         if data_len > 0:
             mult = 1.0e8 * (1.0 / self.sample_rate) if self.sample_rate else 1
@@ -376,6 +381,7 @@ class Internal_ADC_Data:
             indent=4,
             sort_keys=True,
         )
+        _ensure_parent_dir(self.outfile)
         with open(self.outfile.replace(".csv", "_meta.txt"), "w") as fn2:
             fn2.write(ac_meta)
             fn2.write("\n")
